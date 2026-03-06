@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Lucky Spin Wheel</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#f4f6f8;
+}
+
+#wheelContainer{
+position:relative;
+width:420px;
+margin:auto;
+}
+
+canvas{
+margin-top:40px;
+box-shadow:0px 10px 25px rgba(0,0,0,0.4);
+border-radius:50%;
+}
+
+#pointer{
+width:0;
+height:0;
+border-left:18px solid transparent;
+border-right:18px solid transparent;
+border-bottom:35px solid red;
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+top:5px;
+}
+
+button{
+padding:14px 28px;
+font-size:18px;
+background:#28a745;
+color:white;
+border:none;
+cursor:pointer;
+border-radius:6px;
+}
+
+button:disabled{
+background:gray;
+}
+
+#result{
+margin-top:25px;
+font-size:24px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Lucky Spin Wheel</h1>
+
+<div id="wheelContainer">
+<div id="pointer"></div>
+<canvas id="wheel" width="400" height="400"></canvas>
+</div>
+
+<br><br>
+
+<button id="spinBtn">SPIN</button>
+
+<div id="result"></div>
+
+<script>
+
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const spinBtn=document.getElementById("spinBtn");
+
+/* Better Luck repeated more times */
+
+const options=[
+"5% Discount",
+"7% Discount",
+"10% Discount",
+"Better Luck Next Time",
+"15% Discount",
+"Better Luck Next Time",
+"20% Discount",
+"Better Luck Next Time",
+"Better Luck Next Time",
+"Better Luck Next Time"
+];
+
+const colors=[
+"#ff6b6b","#4dabf7","#ffd43b","#ffa94d",
+"#38d9a9","#ffa94d","#b197fc","#ffa94d",
+"#ffa94d","#ffa94d"
+];
+
+let startAngle=0;
+let spinVelocity=0;
+
+const arc=2*Math.PI/options.length;
+
+function drawWheel(){
+
+ctx.clearRect(0,0,400,400);
+
+for(let i=0;i<options.length;i++){
+
+let angle=startAngle+i*arc;
+
+let gradient=ctx.createRadialGradient(200,200,50,200,200,200);
+gradient.addColorStop(0,"#ffffff");
+gradient.addColorStop(1,colors[i]);
+
+ctx.beginPath();
+ctx.fillStyle=gradient;
+ctx.moveTo(200,200);
+ctx.arc(200,200,200,angle,angle+arc);
+ctx.fill();
+
+ctx.strokeStyle="#fff";
+ctx.lineWidth=3;
+ctx.stroke();
+
+ctx.save();
+
+ctx.fillStyle="#000";
+ctx.font="bold 13px Arial";
+ctx.textAlign="center";
+
+ctx.translate(200,200);
+ctx.rotate(angle+arc/2);
+
+ctx.fillText(options[i],120,5);
+
+ctx.restore();
+
+}
+
+ctx.beginPath();
+ctx.arc(200,200,40,0,2*Math.PI);
+ctx.fillStyle="#222";
+ctx.fill();
+
+}
+
+drawWheel();
+
+spinBtn.onclick=function(){
+
+spinBtn.disabled=true;
+
+document.getElementById("result").innerHTML="Spinning...";
+
+spinVelocity=Math.random()*0.5+0.4;
+
+let spinTime=0;
+let spinTimeTotal=15000;
+
+function rotate(){
+
+spinTime+=30;
+
+if(spinTime>=spinTimeTotal){
+
+stopWheel();
+return;
+
+}
+
+let spinAngle=spinVelocity*(1-spinTime/spinTimeTotal);
+
+startAngle+=spinAngle;
+
+drawWheel();
+
+requestAnimationFrame(rotate);
+
+}
+
+rotate();
+
+};
+
+function stopWheel(){
+
+spinBtn.disabled=false;
+
+startAngle=startAngle%(2*Math.PI);
+
+/* calculate pointer segment */
+
+let degrees=startAngle*180/Math.PI+90;
+
+let arcd=360/options.length;
+
+let index=Math.floor((360-degrees%360)/arcd);
+
+document.getElementById("result").innerHTML=
+"Result: "+options[index];
+
+}
+
+</script>
+
+</body>
+</html>
