@@ -1,56 +1,55 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Lucky Spin Wheel</title>
+<title>Spin Wheel</title>
 
 <style>
 
 body{
-font-family:Arial;
+font-family: Arial;
 text-align:center;
-background:#f4f6f8;
+background:#f2f2f2;
 }
 
 #wheelContainer{
 position:relative;
-width:420px;
+width:400px;
 margin:auto;
 }
 
 canvas{
 margin-top:40px;
-box-shadow:0px 10px 25px rgba(0,0,0,0.4);
-border-radius:50%;
 }
 
 #pointer{
 width:0;
 height:0;
-border-left:18px solid transparent;
-border-right:18px solid transparent;
-border-bottom:35px solid red;
+border-left:15px solid transparent;
+border-right:15px solid transparent;
+border-bottom:30px solid red;
 position:absolute;
 left:50%;
 transform:translateX(-50%);
-top:5px;
+top:10px;
 }
 
 button{
-padding:14px 28px;
+padding:12px 25px;
 font-size:18px;
 background:#28a745;
 color:white;
 border:none;
 cursor:pointer;
-border-radius:6px;
+border-radius:5px;
 }
 
 button:disabled{
 background:gray;
+cursor:not-allowed;
 }
 
 #result{
-margin-top:25px;
+margin-top:20px;
 font-size:24px;
 font-weight:bold;
 }
@@ -75,35 +74,32 @@ font-weight:bold;
 
 <script>
 
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
-const spinBtn=document.getElementById("spinBtn");
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinBtn = document.getElementById("spinBtn");
 
-/* Better Luck repeated more times */
-
-const options=[
+const options = [
 "5% Discount",
 "7% Discount",
 "10% Discount",
-"Better Luck Next Time",
 "15% Discount",
-"Better Luck Next Time",
 "20% Discount",
-"Better Luck Next Time",
-"Better Luck Next Time",
 "Better Luck Next Time"
 ];
 
-const colors=[
-"#ff6b6b","#4dabf7","#ffd43b","#ffa94d",
-"#38d9a9","#ffa94d","#b197fc","#ffa94d",
-"#ffa94d","#ffa94d"
+const colors = [
+"#ff6384",
+"#36a2eb",
+"#ffcd56",
+"#4bc0c0",
+"#9966ff",
+"#ff9f40"
 ];
 
-let startAngle=0;
-let spinVelocity=0;
+let startAngle = 0;
+let spinVelocity = 0;
 
-const arc=2*Math.PI/options.length;
+const arc = 2*Math.PI/options.length;
 
 function drawWheel(){
 
@@ -113,39 +109,26 @@ for(let i=0;i<options.length;i++){
 
 let angle=startAngle+i*arc;
 
-let gradient=ctx.createRadialGradient(200,200,50,200,200,200);
-gradient.addColorStop(0,"#ffffff");
-gradient.addColorStop(1,colors[i]);
-
 ctx.beginPath();
-ctx.fillStyle=gradient;
+ctx.fillStyle=colors[i];
 ctx.moveTo(200,200);
 ctx.arc(200,200,200,angle,angle+arc);
 ctx.fill();
 
-ctx.strokeStyle="#fff";
-ctx.lineWidth=3;
-ctx.stroke();
-
 ctx.save();
 
-ctx.fillStyle="#000";
-ctx.font="bold 13px Arial";
+ctx.fillStyle="black";
 ctx.textAlign="center";
+ctx.font="14px Arial";
 
 ctx.translate(200,200);
 ctx.rotate(angle+arc/2);
 
-ctx.fillText(options[i],120,5);
+ctx.fillText(options[i],110,5);
 
 ctx.restore();
 
 }
-
-ctx.beginPath();
-ctx.arc(200,200,40,0,2*Math.PI);
-ctx.fillStyle="#222";
-ctx.fill();
 
 }
 
@@ -154,13 +137,12 @@ drawWheel();
 spinBtn.onclick=function(){
 
 spinBtn.disabled=true;
-
 document.getElementById("result").innerHTML="Spinning...";
 
-spinVelocity=Math.random()*0.5+0.4;
+spinVelocity=Math.random()*0.4+0.35;
 
 let spinTime=0;
-let spinTimeTotal=15000;
+let spinTimeTotal=12000;
 
 function rotate(){
 
@@ -192,8 +174,6 @@ function stopWheel(){
 spinBtn.disabled=false;
 
 startAngle=startAngle%(2*Math.PI);
-
-/* calculate pointer segment */
 
 let degrees=startAngle*180/Math.PI+90;
 
